@@ -1,3 +1,4 @@
+import {visitorWorld} from './visitor-world.js'
 import {change} from './stats.js'
 import {periods} from './time.js'
 import {windows} from './materials.js'
@@ -644,6 +645,7 @@ function city(){
 }
 export function load(out,hair,talk,fromCafe=false,trait=0,proactive=true){
  visit=null;routine.bubble.disabled=false;cleanButton.hidden=out;outside=out;persona=trait;active=proactive;routine.reset();routine.bubble.onclick=talk
+ window.dispatchEvent(new Event('visit-reset'))
  scene?.children.filter(o=>o.isDirectionalLight).forEach(o=>o.dispose());scene=new T.Scene();items=[];blocks=[];route=[];finish=null;angle=.48;pitch=initialPitch;zoom=1;resize()
  scene.add(new T.HemisphereLight(0xfff4e5,0xf5c3aa,out?2:1.48))
  const sun=new T.DirectionalLight(0xffedce,out?2.15:1.86);sun.position.set(6,14,8);sun.castShadow=true;sun.shadow.normalBias=.035;sun.shadow.bias=-.0003
@@ -693,7 +695,7 @@ const dirs={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],
  KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]}
 const cookView=document.querySelector('#cookView')
 document.querySelector('#cookCard').onclick=()=>cookView.showModal()
-const paused=()=>cookView.open||document.querySelector('#menu').open||!document.querySelector('#scene').hidden||document.querySelector('#modal').open||document.hidden
+const paused=()=>document.querySelector("#visitDialog").open||cookView.open||document.querySelector('#menu').open||!document.querySelector('#scene').hidden||document.querySelector('#modal').open||document.hidden
 window.addEventListener('keydown',e=>{
  if(washing&&e.code==='Escape')shower.end()
  if(washing||!actors||!Object.hasOwn(dirs,e.code)||paused()||e.ctrlKey||e.metaKey||e.altKey||
@@ -726,6 +728,7 @@ function steer(dt){
 }
 let down
 const canvas=renderer.domElement
+export const visitor=visitorWorld({doll,findPath,cam,canvas,atHome:()=>!!actors&&!outside})
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  canvas.setPointerCapture(e.pointerId)
@@ -1023,6 +1026,7 @@ renderer.setAnimationLoop(now=>{
    tip('洗好了 · 點地板或按 WASD 移動')
   }
  }
+ visitor.frame(now,dt)
  renderer.render(scene,cam)
  const bubble=routine.bubble
  if(!bubble.hidden){

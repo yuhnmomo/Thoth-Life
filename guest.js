@@ -1,0 +1,65 @@
+import {$,peer,describe,decode,copy,cleanName,labels} from './visit-link.js'
+const [key,remote,code]=location.hash.slice(1).split('.')
+history.replaceState(null,'',location.pathname)
+const status=$('guestStatus')
+let pc,bus,channel,timer,heartbeat
+function close(message){
+ clearTimeout(timer);clearInterval(heartbeat);bus?.close()
+ if(channel)channel.onclose=null
+ if(pc)pc.onconnectionstatechange=null
+ pc?.close()
+ $('knock').hidden=$('replyBox').hidden=$('pad').hidden=true
+ $('replyCode').value=''
+ status.textContent=message
+}
+if(!key||!code||!['0','1'].includes(remote))close('需要房主的新邀請連結。')
+else if(remote==='1')status.textContent+=' 跨網路模式使用 Google STUN 尋找連線位址。'
+copy('copyAnswer','replyCode')
+$('ring').onclick=async()=>{
+ const name=cleanName($('guestName').value)
+ if(!name)return
+ $('knock').hidden=true;status.textContent='正在準備回覆碼…'
+ try{
+  pc=peer(remote==='1')
+  pc.onconnectionstatechange=()=>{if(['failed','disconnected'].includes(pc.connectionState))close('已斷線，請房主重新邀請。')}
+  pc.ondatachannel=({channel:ch})=>{
+   channel=ch
+   ch.onclose=()=>close('訪問已結束。')
+   ch.onmessage=({data})=>{
+    if(typeof data!=='string'||data.length>512)return
+    clearTimeout(timer);timer=setTimeout(()=>close('房主連線逾時。'),90000)
+    if(data==='pong')return
+    try{
+     const state=JSON.parse(data)
+     if('ok' in state)status.textContent=state.ok?'房主已收到動作。':'暫時無法執行。'
+     else if(Object.hasOwn(labels,state.destination))$('where').textContent=(state.moving?'前往':'位置 · ')+labels[state.destination]
+    }catch{}
+   }
+   const ready=()=>{
+    if(heartbeat)return
+    bus?.close();clearTimeout(timer)
+    $('replyBox').hidden=true;$('replyCode').value='';$('pad').hidden=false
+    status.textContent=name+' 已進入公寓。房主開著遊戲畫面時小人才會移動。'
+    heartbeat=setInterval(()=>{if(ch.readyState==='open')ch.send('ping')},12000)
+   }
+   ch.onopen=ready;if(ch.readyState==='open')ready()
+  }
+  await pc.setRemoteDescription(decode(code,'offer'))
+  const reply=[key,encodeURIComponent(name).replaceAll('.','%2E'),await describe(pc,'answer')].join('.')
+  $('replyCode').value=reply;$('replyBox').hidden=false
+  status.textContent='請把回覆碼交給房主，等待允許。相同瀏覽器會自動帶入。'
+  if('BroadcastChannel' in window){bus=new BroadcastChannel('visit-'+key);bus.postMessage(reply)}
+  timer=setTimeout(()=>close('未能連線，請索取新邀請。'),300000)
+ }catch{close('邀請無效或無法連線，請索取新邀請。')}
+}
+function send(action,value){
+ if(channel?.readyState==='open')channel.send(JSON.stringify({action,value}))
+}
+for(const [id,label] of Object.entries(labels)){
+ const b=document.createElement('button');b.textContent=label;b.id='to-'+id
+ b.onclick=()=>send('move',id);$('stops').append(b)
+}
+$('speak').onsubmit=e=>{e.preventDefault();send('say',$('words').value);$('words').value=''}
+$('wave').onclick=()=>send('wave')
+$('leave').onclick=()=>{send('leave');close('你已離開公寓。')}
+window.addEventListener('pagehide',()=>close('訪問結束。'))

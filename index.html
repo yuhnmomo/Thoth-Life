@@ -1,8 +1,9 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Thoth Life｜我的訂製戀人</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="visit.css">
 <main id="world"></main>
 <aside id="dashboard" aria-label="生活儀表板">
 <header>
- <details id="functions"><summary aria-label="功能選單">☰</summary><div class="tools"><button id="manageCompanions">切換角色</button><button id="settings">訂製</button><button id="book">手帳</button><button id="clean">🧹 打掃</button><button id="washDishes">🫧 洗碗</button></div></details>
+ <details id="functions"><summary aria-label="功能選單">☰</summary><div class="tools"><button id="manageCompanions">切換角色</button><button id="settings">訂製</button><button id="visitMenu">邀請訪客</button><button id="book">手帳</button><button id="clean">🧹 打掃</button><button id="washDishes">🫧 洗碗</button></div></details>
  <div class="placeBlock"><small>THOTH　/　EDEN</small><b id="place"></b></div>
  <aside id="clock" aria-label="遊戲時間"><strong id="time"></strong><button id="pause">暫停</button><select id="speed" aria-label="時間倍率"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><button id="skip">下一時段 ›</button></aside>
 
@@ -37,7 +38,18 @@
 </dialog>
 <dialog id="photoView"><img id="fullPhoto" alt="角色立繪"><button id="hidePhoto">關閉</button></dialog>
 <dialog id="modal"><button id="close">關閉</button><div id="content"></div></dialog>
-<script type="importmap">{"imports":{"three":"./three.js"}}</script><script type="module" src="game.js"></script></html>
+<button id="visitBadge" hidden></button>
+<dialog id="visitDialog">
+<button id="closeVisit" style="float:right">收起</button><h2>邀請訪客</h2>
+<p id="visitStatus" role="status">訪客能控制自己的小人、揮手和說話。只把連結交給信任的人。</p>
+<section id="inviteSetup"><label><input type="checkbox" id="visitRemote"> 跨網路連線（Google STUN）</label>
+<p>預設適合同機或同一區域網路。連線可能向對方透露 IP，跨網路模式也會向 Google 查詢網路位址。</p>
+<button id="startVisit">建立一次性邀請</button></section>
+<section id="invitePending" hidden><label>邀請連結<textarea readonly rows="2" id="visitURL"></textarea></label><button id="copyVisit">複製邀請連結</button> <button id="localVisit">本機開訪客窗</button>
+<label>訪客回覆碼<textarea rows="2" id="visitAnswer" maxlength="25000" placeholder="貼上回覆碼，或等待同瀏覽器自動帶入"></textarea></label>
+<button id="allowVisit">允許進入</button></section>
+<button id="endVisit" hidden>結束邀請或訪問</button></dialog>
+<script type="importmap">{"imports":{"three":"./three.js"}}</script><script type="module" src="game.js"></script><script type="module" src="host.js"></script></html>
 
 
 
