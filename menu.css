@@ -1,0 +1,33 @@
+#menu{width:min(490px,95vw);padding:17px;color:#234842;background:#fffaf2}
+#menu button{font-size:14px;padding:9px 12px;margin:2px;box-shadow:none;background:#e9f1ed}
+#menu button:hover:not(:disabled),#menu button.chosen{background:#216c5f;color:white}
+#menu .menu-head,#menu .dish{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#menu strong{font-size:19px;overflow-wrap:anywhere}
+.menu-tabs{display:flex;flex-wrap:wrap;margin:8px 0}
+#menu .menu-tabs button{flex:auto;padding:8px 6px;white-space:nowrap}
+#menu p,#menu label{font-size:14px;margin:8px 1px;max-height:none}
+#menu .dish{background:white;border-radius:17px;padding:9px;margin-top:7px}
+#menu .dish div{flex:1}
+#menu .dish small{display:block;letter-spacing:0;color:#66867a;font-weight:400}
+#menu .heart{color:#c65764;font-size:23px;background:none;padding:6px}
+#menu .meal-auto input{display:inline-block;width:auto;accent-color:#216c5f}
+#menu .garden-action{display:block;width:100%;margin-top:15px}
+#menuLaunch{background:#22685a;color:white}
+@media(max-width:600px){#kitchenBar{max-width:95vw;flex-wrap:wrap;justify-content:center}#kitchenBar button{font-size:12px;padding:7px 9px}}
+#pairList{display:grid;gap:10px}
+#pairList button,#together{background:#ffe2de;color:#8e4250}
+#pairList button:hover,#together:hover{background:#b85768;color:white}
+#privateText{width:100%}
+#savePrivate{background:#22685a;color:white}
+@media(max-width:550px){nav{gap:4px}nav button{padding:9px 7px}#talk{max-width:23vw}}
+#kitchenBar #menuLaunch{background:#206b60;color:white}
+#kitchenBar #menuLaunch:hover{background:#154e46}
+
+
+.fridge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stock{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px;background:linear-gradient(#fff,#dbf2e8);border:1px solid white;border-radius:18px}
+.stock.empty{background:#f1eee6}
+.stock span{font-size:34px}
+.stock small{font-size:12px;color:#526966;text-align:center}
+#menu .stock button{background:#fff;padding:6px 14px}
+#menu .stock button:hover{background:#216c5f}

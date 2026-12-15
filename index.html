@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Thoth Life｜我的訂製戀人</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="dashboard.css">
+<main id="world"></main>
+<aside id="dashboard" aria-label="生活儀表板">
+<header>
+ <details id="functions"><summary aria-label="功能選單">☰</summary><div class="tools"><button id="manageCompanions">切換角色</button><button id="settings">訂製</button><button id="book">手帳</button><button id="clean">🧹 打掃</button><button id="washDishes">🫧 洗碗</button></div></details>
+ <div class="placeBlock"><small>THOTH　/　EDEN</small><b id="place"></b></div>
+ <aside id="clock" aria-label="遊戲時間"><strong id="time"></strong><button id="pause">暫停</button><select id="speed" aria-label="時間倍率"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><button id="skip">下一時段 ›</button></aside>
+
+</header>
+ <div class="partner"><button id="avatarButton" aria-label="切換角色與編輯備註" title="切換角色與編輯備註"><img id="partnerPic" alt=""></button><div><button id="rename" title="替伴侶取名">替他取名 ✎</button><span id="charge"></span></div></div>
+ <button id="today" title="今日計畫與衣櫥"></button>
+ <div id="statsSlot"></div>
+ <div id="gardenSlot"></div>
+</aside>
+<button id="cookCard" aria-label="放大煮菜插畫"><img src="cooking-p.png" alt="金髮伴侶繫著圍裙在爐前料理"><span>再等一下，就快好了。</span></button>
+<dialog id="cookView" aria-label="煮菜插畫"><form method="dialog"><button aria-label="關閉插畫"><img src="cooking-p.png" alt="點一下回到公寓"></button></form></dialog>
+<footer><details id="worldFeed"><summary><b>世界</b><span aria-live="polite"></span></summary><ol aria-label="世界訊息"></ol></details><div id="invite" hidden><span></span><button id="agree">好呀</button><button id="later">晚點</button></div><div id="tip" role="status"></div><div id="dock"><nav><button id="turn">重設視角</button><button id="talk">找他聊天</button><button id="go"></button></nav></div></footer>
+<section id="scene" hidden aria-label="聊天室">
+ <div class="chat-head">
+  <button id="photo" aria-label="查看角色大圖"><img id="portrait" alt=""></button>
+  <div><strong id="speaker"></strong><small id="location"></small><small id="chatDesire"></small></div>
+  <button id="back">回到地圖</button>
+  <div id="modelRow"><button id="clearChat">清除對話</button></div>
+ </div>
+ <div id="history" role="log" aria-label="對話紀錄" tabindex="0"></div>
+ <div class="composer">
+
+  <div id="line" role="status"></div>
+  <div id="chatGestures"><button type="button" data-gesture="hug">♡ 抱抱</button><button type="button" data-gesture="kiss">♡ 親親</button><span role="status" id="gestureStatus"></span></div>
+  <div id="choices"></div>
+ </div>
+</section>
+<dialog id="clearConfirm" aria-labelledby="clearTitle">
+ <h2 id="clearTitle">清除所有對話？</h2>
+ <p>對話和手帳裡的對話紀錄會一起清除，遊戲進度會保留。</p>
+ <button id="clearCancel" autofocus>取消</button>  <button id="confirmDelete">確認清除</button>
+</dialog>
+<dialog id="photoView"><img id="fullPhoto" alt="角色立繪"><button id="hidePhoto">關閉</button></dialog>
+<dialog id="modal"><button id="close">關閉</button><div id="content"></div></dialog>
+<script type="importmap">{"imports":{"three":"./three.js"}}</script><script type="module" src="game.js"></script></html>
+
+
+
+
+
+
+
+
