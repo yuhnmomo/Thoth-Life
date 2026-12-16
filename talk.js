@@ -1,3 +1,4 @@
+import {tellJoke} from './jokes.js'
 // 每列依序為玩家開場、伴侶回應、兩組可選的追問與回答。
 export const topics={
  '聊聊今天':[
@@ -100,13 +101,18 @@ export function setupTalk(state,box,note,say,onNear,pick){
    home()
   })
   button('♡ 談戀愛',loveMenu)
+  button('講個笑話',()=>tellJoke(state,box,button,exchange,home,'講個笑話'))
   button('聊點別的',menu)
   if(base[0][0]==='靠近他')button('換個話題',()=>{exchange('換個話題',pick());home()})
  }
- return (cuddle,daily)=>{
+ return (cuddle,daily,invited)=>{
   base=cuddle?[['抱緊我一點','好，這樣暖一點了嗎？'],['現在在想什麼？','在想怎麼把這一刻留久一點。']]:
     [['靠近他','他挪近了些，把手心朝上攤開，等你把手放上去。'],['安靜坐一會','「好。」他陪你聽了一會兒遠處的風聲。']]
   home()
+  if(invited){
+   const accept=button('什麼事？',()=>tellJoke(state,box,button,exchange,home,'什麼事？'))
+   box.prepend(accept)
+  }
   if(daily){
    const b=button(daily[0],()=>{exchange(...daily);home()})
    b.dataset.daily='true';box.prepend(b)

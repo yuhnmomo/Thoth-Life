@@ -28,6 +28,7 @@ function validate(s){
  for(const k of ['visits','watered','cleanUntil'])check(map(s[k]??{},v=>num(v)))
  if(s.dishes)check(index(s.dishes.meal,1e7)&&index(s.dishes.coffee,1e7))
  if(s.daily)check(num(s.daily.day)&&map(s.daily.done,v=>str(v)))
+ check(Array.isArray(s.jokeHistory??[])&&(s.jokeHistory??[]).length<=1000&&(s.jokeHistory??[]).every(i=>index(i,10000)))
  check(map(s.eventHistory??{},l=>Array.isArray(l)&&l.every(i=>index(i,1e6))))
  const g=s.garden
  if(g)check(obj(g)&&Object.hasOwn(crops,g.seed??'番茄')&&num(g.planted??0)&&num(g.stock??0)&&map(g.stockByName??{},v=>num(v)))
@@ -52,7 +53,7 @@ export async function readBackup(file){
  if(data?.format!==format||data.version!==1)throw Error('請選擇公開版 Thoth Life 匯出的第 1 版存檔。')
  validate(data.state)
  // Only restore public game fields. Never import private prompts or runtime sessions.
- const fields='name look trait energy minutes speed paused active autoMeal outfit stats log worldFeed visits watered cleanUntil dishes daily eventHistory garden favorites food lastDish lastNapDay'.split(' ')
+ const fields='name look trait energy minutes speed paused active autoMeal outfit stats log worldFeed visits watered cleanUntil dishes daily eventHistory jokeHistory garden favorites food lastDish lastNapDay'.split(' ')
  data.state=Object.fromEntries(fields.filter(k=>Object.hasOwn(data.state,k)).map(k=>[k,data.state[k]]))
  check(str(data.memo,600)&&Array.isArray(data.trips)&&data.trips.length<=50&&data.trips.every(t=>obj(t)&&str(t.alias,24)&&str(t.at,32)&&Number.isFinite(Date.parse(t.at))))
  if(data.portrait!==null){

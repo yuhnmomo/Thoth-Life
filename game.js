@@ -108,7 +108,7 @@ function chat(inCafe,quiet=false){
 $('location').textContent=place();$('speaker').textContent=name()+'　·　'+traits[s.trait]
  const cuddle=cuddling()
  $('portrait').src=portrait();$('back').textContent=cafe?'走出咖啡廳':'回到地圖'
- showChoices(cuddle,!quiet&&!cuddle&&eventLines?.length===4?eventLines.slice(2):null)
+ showChoices(cuddle,!quiet&&!cuddle&&eventLines?.length===4?eventLines.slice(2):null,!cuddle&&eventLines?.[2]==='joke')
  showHistory(s.log,s.summary)
  if(cuddle)say('被子分你一半。今天過得好嗎？')
  else say(greeting||pick())

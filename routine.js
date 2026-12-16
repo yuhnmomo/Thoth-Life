@@ -55,7 +55,8 @@ export function createRoutine(getState,save){
   if(t.stage==='walking'){
    t.stage='rest'
    if(active&&!privateRoom){
-    const lines=drawEvent(getState(),t.icon,phase,weather,trait)
+    const wantsJoke=t.invite&&t.icon!=='💕'&&Math.random()<.5
+    const lines=wantsJoke?['我想跟你說一件事。','有件事想跟你說，先答應我，聽完別翻白眼。','joke']:drawEvent(getState(),t.icon,phase,weather,trait)
     if(lines){t.lines=lines;save()}
    }
    if(t.icon===planned){planned=null;onArrival?.(t.icon)}
