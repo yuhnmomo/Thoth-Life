@@ -3,7 +3,7 @@
 <button type="button" id="closeGuest" title="結束訪問並關閉視窗">✕ 關閉</button>
 <small>THOTH LIFE　/　GUEST</small><h1>到公寓串門子</h1>
 <p id="guestStatus" role="status">你會以紫衣訪客進入公寓，只能操作自己的角色。連線時對方可能看見你的 IP 位址。</p>
-<section id="knock"><label>訪客名字<input id="guestName" value="訪客" maxlength="12"></label><button id="ring">敲門</button></section>
+<section id="knock"><label>帶誰去？<select id="travelAs"><option value="">臨時訪客（不留紀錄）</option></select></label><label hidden id="tripNote">拜訪誰（只記在自己手帳）<input id="hostAlias" maxlength="24" placeholder="朋友的公寓"></label><small>選角色只傳名字和預設髮色，頭像、對話與備註留在本機。</small><label>訪客名字<input id="guestName" value="訪客" maxlength="18"></label><button id="ring">敲門</button></section>
 <section id="replyBox" hidden><label>回覆碼<textarea id="replyCode" readonly rows="3"></textarea></label><button id="copyAnswer">複製回覆碼</button></section>
 <section id="pad" hidden><p id="where" aria-live="polite"></p><div id="stops"></div>
 <form id="speak"><input aria-label="訪客氣泡" id="words" maxlength="80" placeholder="說句話，顯示在小人頭上" required><button>說話</button></form>

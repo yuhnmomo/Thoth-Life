@@ -41,7 +41,8 @@ export function showPlan(container,s,out,choose){
   const row=document.createElement('li')
   const status=l.done[i]?'已開始':i<l.phase?'未記錄':i===l.phase?'本時段':'預定'
   row.classList.toggle('now',i===l.phase)
-  row.innerHTML='<time>'+String(5+periods[i].start/60).padStart(2,'0')+':00</time><span>'+icon+' '+(l.done[i]||activities[icon])+'</span><small>'+status+'</small>'
+  row.innerHTML='<time>'+String(5+periods[i].start/60).padStart(2,'0')+':00</time><span>'+icon+' '+activities[icon]+'</span><small>'+status+'</small>'
+  row.querySelector('span').textContent=icon+' '+(l.done[i]||activities[icon])
   list.append(row)
  })
  box.append(list);container.append(box)

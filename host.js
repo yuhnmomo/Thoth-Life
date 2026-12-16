@@ -38,7 +38,7 @@ $('startVisit').onclick=async()=>{
   ch.onclose=()=>stop(s,'訪客已離開。')
   pc.onconnectionstatechange=()=>{if(['failed','disconnected'].includes(pc.connectionState))stop(s,'已斷線，請重新邀請。')}
   ch.onopen=()=>{
-   if(s!==session||!s.name||!visitor.join(s.name)){stop(s,'邀請已失效。');return}
+   if(s!==session||!s.name||!visitor.join(s.name,s.look)){stop(s,'邀請已失效。');return}
    clearTimeout(s.timer);s.bus?.close()
    $('invitePending').hidden=true;$('visitAnswer').value=$('visitURL').value=''
    badge.textContent='結束訪問 · '+s.name+' ×'
@@ -82,11 +82,11 @@ $('startVisit').onclick=async()=>{
  }catch{if(s)stop(s,'連線初始化失敗，請檢查網路或瀏覽器。');else status.textContent='此瀏覽器無法建立訪問。'}
 }
 function parse(){
- const [key,encoded,code]=$('visitAnswer').value.trim().split('.')
+ const [key,encoded,code,look]=$('visitAnswer').value.trim().split('.')
  if(!session||key!==session.key)throw Error()
  const name=cleanName(decodeURIComponent(encoded))
  if(!name)throw Error()
- return {name,desc:decode(code,'answer')}
+ return {name,look:/^[0-7]$/.test(look)?Number(look):undefined,desc:decode(code,'answer')}
 }
 function preview(){
  try{status.textContent=parse().name+' 要求進入。請向對方核對身分後再允許。'}
@@ -97,7 +97,7 @@ $('allowVisit').onclick=async()=>{
  const s=session
  if(!s||s.name)return
  try{
-  const {name,desc}=parse()
+  const {name,desc,look}=parse();s.look=look
   s.name=name;$('allowVisit').disabled=true
   status.textContent='連線中…'
   clearTimeout(s.timer);s.timer=setTimeout(()=>stop(s,'連線逾時，請換網路後重新邀請。'),30000)

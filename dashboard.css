@@ -265,3 +265,6 @@ body:has(#scene:not([hidden])) #dashboard{display:none}
 #chooseFace::file-selector-button{color:white;background:#21675c;border:none;border-radius:12px;padding:7px 10px;margin-right:10px;cursor:pointer}
 .roster .profileActions{gap:5px;flex-wrap:wrap}
 @media(max-width:410px){.roster .profileActions button{padding:8px;font-size:13px}}
+
+.roster #loadBackup{width:100%;margin:6px 0}
+.roster #backupFile[hidden]{display:none}

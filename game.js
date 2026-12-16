@@ -1,3 +1,4 @@
+import {hair,trips} from './backup.js'
 import {setupTalk} from './talk.js'
 import {key,state as s,setupCompanions,customPortrait} from './companions.js'
 import {setupFeed} from './world-feed.js'
@@ -46,7 +47,7 @@ function status(){
  drawStats();$('charge').textContent='⚡ '+s.energy+'%'+(out?'':sleeping()?' 睡眠快充':' 充電中')}
 function map(city,fromCafe=false){
  stop();out=city;cafe=false;last=Date.now()
- load(out,[0xd99e53,0x27324a,0xad6f53,0x653a31,0x343444,0xaaa2c9,0xca8a47,0x805038][s.look],()=>chat(false),fromCafe,s.trait,s.active)
+ load(out,hair[s.look],()=>chat(false),fromCafe,s.trait,s.active)
  $('place').textContent=place();$('go').textContent=out?'去咖啡廳':'出門散步'
  $('home').hidden=!out
  $('tip').textContent=out?'WASD／方向鍵移動 · 左側是家，右側是咖啡廳':'WASD／方向鍵移動 · 拖曳轉視角 · 點椅子坐下'
@@ -159,6 +160,17 @@ $('today').onclick=()=>{
 $('book').onclick=()=>{
  content.innerHTML='<h2>回憶手帳</h2>'
  plan()
+ const visits=trips(key)
+ if(visits.length){
+  const section=document.createElement('details'),title=document.createElement('summary')
+  title.textContent='串門子紀錄 · '+visits.length;section.append(title)
+  for(const v of visits){
+   const row=document.createElement('p')
+   row.textContent=new Date(v.at).toLocaleString('zh-TW')+' · 拜訪 '+v.alias
+   section.append(row)
+  }
+  content.append(section)
+ }
  if(!s.log.length)content.append('和他說說話，留下第一段回憶。')
  for(const l of [...s.log].reverse()){
  const p=document.createElement('p')

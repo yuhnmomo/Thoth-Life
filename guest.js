@@ -1,8 +1,24 @@
+import {validKey,remember} from './backup.js'
 import {$,peer,describe,decode,copy,cleanName,labels} from './visit-link.js'
 const [key,remote,code]=location.hash.slice(1).split('.')
 history.replaceState(null,'',location.pathname)
 const status=$('guestStatus')
 let pc,bus,channel,timer,heartbeat
+const profiles=new Map(),picker=$('travelAs')
+for(const id of Object.keys(localStorage).filter(validKey)){
+ try{
+  const {name,look,minutes}=JSON.parse(localStorage.getItem(id))
+  if(!cleanName(name)||!Number.isInteger(look)||look<0||look>7)continue
+  profiles.set(id,{name,look})
+  picker.add(new Option(name+' · 第 '+(Math.floor((minutes??180)/1440)+1)+' 天',id))
+ }catch{}
+}
+picker.onchange=()=>{
+ const chosen=profiles.get(picker.value)
+ $('guestName').value=chosen?.name||'訪客'
+ $('guestName').readOnly=!!chosen
+ $('tripNote').hidden=!chosen
+}
 function close(message){
  clearTimeout(timer);clearInterval(heartbeat);bus?.close()
  if(channel)channel.onclose=null
@@ -16,6 +32,7 @@ if(!key||!code||!['0','1'].includes(remote))close('需要房主的新邀請連�
 else if(remote==='1')status.textContent+=' 跨網路模式使用 Google STUN 尋找連線位址。'
 copy('copyAnswer','replyCode')
 $('ring').onclick=async()=>{
+ const id=picker.value,profile=profiles.get(id)
  const name=cleanName($('guestName').value)
  if(!name)return
  $('knock').hidden=true;status.textContent='正在準備回覆碼…'
@@ -40,12 +57,16 @@ $('ring').onclick=async()=>{
     bus?.close();clearTimeout(timer)
     $('replyBox').hidden=true;$('replyCode').value='';$('pad').hidden=false
     status.textContent=name+' 已進入公寓。房主開著遊戲畫面時小人才會移動。'
+    if(profile){
+     try{remember(id,$('hostAlias').value)}
+     catch{status.textContent+=' 手帳空間不足，未能記錄本次拜訪。'}
+    }
     heartbeat=setInterval(()=>{if(ch.readyState==='open')ch.send('ping')},12000)
    }
    ch.onopen=ready;if(ch.readyState==='open')ready()
   }
   await pc.setRemoteDescription(decode(code,'offer'))
-  const reply=[key,encodeURIComponent(name).replaceAll('.','%2E'),await describe(pc,'answer')].join('.')
+  const reply=[key,encodeURIComponent(name).replaceAll('.','%2E'),await describe(pc,'answer'),profile?.look??''].join('.')
   $('replyCode').value=reply;$('replyBox').hidden=false
   status.textContent='請把回覆碼交給房主，等待允許。相同瀏覽器會自動帶入。'
   if('BroadcastChannel' in window){bus=new BroadcastChannel('visit-'+key);bus.postMessage(reply)}

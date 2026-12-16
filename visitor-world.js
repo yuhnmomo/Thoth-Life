@@ -1,3 +1,4 @@
+import {hair} from './backup.js'
 // A visitor never enters the household actor list or its save.
 const stops={entry:[5.5,4.5],plant:[6,4],sofa:[1,-.5],coffee:[2.5,-3.5],desk:[1,2.5],window:[0,-5]}
 export function visitorWorld({doll,findPath,cam,canvas,atHome}){
@@ -7,10 +8,10 @@ export function visitorWorld({doll,findPath,cam,canvas,atHome}){
  function leave(){
   guest?.removeFromParent();guest=null;tag.hidden=true;path=[];wave=until=0;speech=''
  }
- function join(label){
+ function join(label,look){
   if(!atHome())return false
   leave();name=label;destination='entry'
-  guest=doll(0x9472c3,0x473c57)
+  guest=doll(0x9472c3,hair[look]??0x473c57)
   guest.position.set(5.5,.06,4.5);tag.textContent='✦ '+name
   return true
  }

@@ -18,3 +18,5 @@
 #visitDialog [hidden],.guestPage [hidden],#visitBadge[hidden],#visitorTag[hidden]{display:none}
 #closeGuest,#closeVisit{float:right;position:sticky;top:0;z-index:1}
 .guestPage #closeGuest,#visitDialog #closeVisit{font-size:14px;padding:7px 11px;margin:0;background:#f6ded6;color:#8a3c35}
+
+.guestPage select{display:block;width:100%;font:inherit;padding:10px;background:white;color:inherit;border:1px solid #bfd5c9;border-radius:10px;margin:8px 0}

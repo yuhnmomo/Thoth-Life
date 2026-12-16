@@ -1,7 +1,6 @@
+import {validKey,savePrefix as prefix,download,readBackup,restore} from './backup.js'
 const original='thoth-life-v1'
 const active='thoth-life-active-id'
-const prefix='thoth-life-save-'
-const validKey=k=>k===original||/^thoth-life-save-[0-9a-f-]{36}$/.test(k)
 const selected=sessionStorage.getItem(active)||localStorage.getItem(active)
 // A tab keeps its own immutable key, including during pagehide after switching.
 export const key=validKey(selected)&&localStorage.getItem(selected)!==null?selected:original
@@ -127,8 +126,34 @@ export function setupCompanions({save,avatar,traits,looks,showName}){
   modal.scrollTop=0
  }
  function list(){
-  root.innerHTML='<div class="roster"><h2>我的 Thoth</h2><small>每位伴侶各自保存對話、關係、記憶和生活進度。切換後會重新進入公寓。</small><p id="companionError" role="alert"></p><button class="primary" id="newCompanion">＋ 新增 Thoth</button><div id="companions"></div></div>'
+  root.innerHTML='<div class="roster"><h2>我的 Thoth</h2><small>進度會自動儲存在這個瀏覽器。換裝置前可逐一備份。切換後會重新進入公寓。</small><p id="companionError" role="alert"></p><button class="primary" id="newCompanion">＋ 新增 Thoth</button><div id="companions"></div></div>'
   $('newCompanion').onclick=()=>editor(null)
+  $('newCompanion').insertAdjacentHTML('afterend','<button id="loadBackup">匯入 JSON 存檔</button><input hidden type="file" id="backupFile" accept=".json,application/json"><small>每份備份含一位角色的對話、備註、頭像和生活進度，請妥善保管。匯入會新增角色。</small>')
+  const input=$('backupFile')
+  $('loadBackup').onclick=()=>input.click()
+  input.onchange=async()=>{
+   const file=input.files[0];input.value=''
+   if(!file)return
+   $('loadBackup').disabled=true
+   try{
+    const data=await readBackup(file)
+    if(!input.isConnected||!modal.open)return
+    const s=data.state
+    root.innerHTML='<div class="roster"><h2>確認匯入</h2><img width="84" alt="角色頭像"><p id="importPreview"></p><small>另存為新角色，原角色和進度不會被取代。</small><p role="alert" id="companionError"></p><button id="listBack">取消</button> <button class="primary" id="restoreBackup">匯入為新角色</button></div>'
+    root.querySelector('img').src=data.portrait||avatar(s.look)
+    $('importPreview').textContent=s.name+' · '+traits[s.trait]+' · 第 '+(Math.floor((s.minutes??180)/1440)+1)+' 天 · '+s.log.length+' 則對話 · '+data.trips.length+' 次拜訪'
+    $('listBack').onclick=list
+    $('restoreBackup').onclick=()=>{
+     try{
+      const id=restore(data);list()
+      const added=Array.from(root.querySelectorAll('.companionCard')).find(c=>c.dataset.saveId===id)
+      if(added){$('companions').prepend(added);added.querySelector('strong').prepend('已匯入 · ')}
+     }catch(e){error(e.message)}
+    }
+    modal.scrollTop=0
+   }catch(e){if(input.isConnected)error(e.message)}
+   finally{if(input.isConnected)$('loadBackup').disabled=false}
+  }
   const ids=[key,...Object.keys(localStorage).filter(id=>id!==key&&validKey(id)).sort()]
   for(const id of ids){
    let data
@@ -146,6 +171,14 @@ export function setupCompanions({save,avatar,traits,looks,showName}){
    code.textContent='角色 ID · '+id;code.style.overflowWrap='anywhere';code.style.gridColumn='1/-1'
    card.querySelector('.memo').before(code)
    card.querySelector('.editMemo').onclick=()=>editor(id)
+   card.dataset.saveId=id
+   const backup=document.createElement('button')
+   backup.className='backup';backup.textContent='匯出存檔'
+   backup.onclick=()=>{
+    try{download(id,id===key?state:JSON.parse(localStorage.getItem(id)),note(id),customPortrait(id))}
+    catch{error('無法匯出，請確認存檔完整且小於 12 MB。')}
+   }
+   card.querySelector('.profileActions').prepend(backup)
    const btn=card.querySelector('.switchTo')
    if(id===key){btn.disabled=true;btn.textContent='使用中'}
    else btn.onclick=()=>switchTo(id)
