@@ -61,6 +61,31 @@ export function setupTalk(state,box,note,say,onNear,pick){
   button('其他話題',menu)
  }
  function exchange(label,reply){note(label,'user');say(reply)}
+ function loveMenu(){
+  box.replaceChildren()
+  for(const [name,rows] of Object.entries(romance))button(name,()=>loveList(rows))
+  button('返回',home)
+ }
+ function loveList(rows){
+  box.replaceChildren()
+  for(const row of rows)button(row[0],()=>{
+   exchange(row[0],row[1])
+   box.replaceChildren()
+   for(const i of [2,6])button(row[i],()=>{
+    exchange(row[i],row[i+1])
+    box.replaceChildren()
+    button(row[i+2],()=>{
+     exchange(row[i+2],row[i+3])
+     loveList(rows)
+    })
+    button('換個話題',loveMenu)
+    button('返回',home)
+   })
+   button('換個話題',loveMenu)
+  })
+  button('其他戀愛話題',loveMenu)
+  button('返回',home)
+ }
  function start(row){
   exchange(row[0],row[1]);box.replaceChildren()
   for(const i of [2,4])button(row[i],()=>{exchange(row[i],row[i+1]);home()})
@@ -74,6 +99,7 @@ export function setupTalk(state,box,note,say,onNear,pick){
    if(label==='靠近他')onNear()
    home()
   })
+  button('♡ 談戀愛',loveMenu)
   button('聊點別的',menu)
   if(base[0][0]==='靠近他')button('換個話題',()=>{exchange('換個話題',pick());home()})
  }
@@ -87,3 +113,4 @@ export function setupTalk(state,box,note,say,onNear,pick){
   }
  }
 }
+import {romance} from './romance.js'
