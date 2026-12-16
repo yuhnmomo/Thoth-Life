@@ -1,3 +1,4 @@
+import {setupTalk} from './talk.js'
 import {key,state as s,setupCompanions,customPortrait} from './companions.js'
 import {setupFeed} from './world-feed.js'
 import {setupStats} from './stats.js'
@@ -95,6 +96,9 @@ for(const button of $('chatGestures').querySelectorAll('button')){
   if(error)gestureStatus(error)
  }
 }
+const showChoices=setupTalk(s,$('choices'),note,say,()=>{
+ if(!out&&comeCloser())gestureStatus('正在走過來…')
+},pick)
 function chat(inCafe,quiet=false){
  gestureStatus('')
  const eventLines=!out&&currentLine()
@@ -103,27 +107,14 @@ function chat(inCafe,quiet=false){
 $('location').textContent=place();$('speaker').textContent=name()+'　·　'+traits[s.trait]
  const cuddle=cuddling()
  $('portrait').src=portrait();$('back').textContent=cafe?'走出咖啡廳':'回到地圖'
- $('choices').replaceChildren()
- const options=cuddle?[['抱緊我一點','好，這樣暖一點了嗎？'],['陪我說說話','你想先聽窗外那隻橘貓的故事，還是我今天的糗事？'],['現在在想什麼？','在想怎麼把這一刻留久一點。']]:[['靠近他','他挪近了些，把手心朝上攤開，等你把手放上去。'],['安靜坐一會','「好。」他陪你聽了一會兒遠處的風聲。'],['換個話題',null]]
- const localChoice=!quiet&&!cuddle&&eventLines?.length===4?eventLines.slice(2):null
- if(localChoice)options.unshift(localChoice)
- for(const [label,reply] of options){
- const b=document.createElement('button');b.textContent=label
- b.onclick=()=>{
-  if(busy)return
-  $('choices').querySelector('[data-daily]')?.remove()
-  note(label,'user');say(reply||pick())
- }
- if(localChoice&&label===localChoice[0])b.dataset.daily='true'
- $('choices').append(b)
- }
+ showChoices(cuddle,!quiet&&!cuddle&&eventLines?.length===4?eventLines.slice(2):null)
  showHistory(s.log,s.summary)
  if(cuddle)say('被子分你一半。今天過得好嗎？')
  else say(greeting||pick())
 }
 $('clearChat').onclick=()=>$('clearConfirm').showModal()
 $('clearCancel').onclick=()=>$('clearConfirm').close()
-$('confirmDelete').onclick=()=>{s.log=[];save();showHistory(s.log);$('clearConfirm').close()}
+$('confirmDelete').onclick=()=>{s.log=[];save();showHistory(s.log);showChoices(cuddling());$('clearConfirm').close()}
 $('back').onclick=()=>{
  if(busy)return
  $('scene').hidden=true;last=Date.now()
