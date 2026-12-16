@@ -763,8 +763,8 @@ export function controls(action){
 }
 let pair=null
 const gestures={
- hug:{delta:{bond:2,desire:2},text:'兩人輕輕抱了抱。'},
- kiss:{delta:{bond:3,desire:8},text:'兩人靠近，輕輕親了一下。'}
+ hug:{delta:{bond:2},text:'兩人輕輕抱了抱。'},
+ kiss:{delta:{bond:3},text:'兩人靠近，輕輕親了一下。'}
 }
 function applyGesture(mode,done){
  const g=gestures[mode]
@@ -882,7 +882,7 @@ function pairFrame(dt){
   const text=standing?gestures[mode].text:mode==='cuddle'?'兩人依偎在被窩裡。':'兩人蓋好被子，一起入睡。'
   if(standing)applyGesture(mode,pair.onGesture)
   else{
-   change(playerState,mode==='cuddle'?{bond:5,desire:5}:{bond:2,desire:-5})
+   change(playerState,mode==='cuddle'?{bond:5}:{bond:2})
    onKitchen(text)
   }
   tip(mode==='cuddle'?'💕 兩人依偎在被窩裡 · 點愛心聊天，按 WASD 起身':text+' 點地板或按 WASD 起身')

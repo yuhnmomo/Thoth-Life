@@ -19,7 +19,7 @@
 <section id="scene" hidden aria-label="聊天室">
  <div class="chat-head">
   <button id="photo" aria-label="查看角色大圖"><img id="portrait" alt=""></button>
-  <div><strong id="speaker"></strong><small id="location"></small><small id="chatDesire"></small></div>
+  <div><strong id="speaker"></strong><small id="location"></small></div>
   <button id="back">回到地圖</button>
   <div id="modelRow"><button id="clearChat">清除對話</button></div>
  </div>
@@ -40,14 +40,14 @@
 <dialog id="modal"><button id="close">關閉</button><div id="content"></div></dialog>
 <button id="visitBadge" hidden></button>
 <dialog id="visitDialog">
-<button id="closeVisit" style="float:right">收起</button><h2>邀請訪客</h2>
+<button id="closeVisit" title="收起視窗，保留邀請或連線">✕ 關閉</button><h2>邀請訪客</h2>
 <p id="visitStatus" role="status">訪客能控制自己的小人、揮手和說話。只把連結交給信任的人。</p>
-<section id="inviteSetup"><label><input type="checkbox" id="visitRemote"> 跨網路連線（Google STUN）</label>
+<div id="inviteSetup"><label><input type="checkbox" id="visitRemote"> 跨網路連線（Google STUN）</label>
 <p>預設適合同機或同一區域網路。連線可能向對方透露 IP，跨網路模式也會向 Google 查詢網路位址。</p>
-<button id="startVisit">建立一次性邀請</button></section>
-<section id="invitePending" hidden><label>邀請連結<textarea readonly rows="2" id="visitURL"></textarea></label><button id="copyVisit">複製邀請連結</button> <button id="localVisit">本機開訪客窗</button>
+<button id="startVisit">建立一次性邀請</button></div>
+<div id="invitePending" hidden><label>邀請連結<textarea readonly rows="2" id="visitURL"></textarea></label><button id="copyVisit">複製邀請連結</button> <button id="localVisit">本機開訪客窗</button>
 <label>訪客回覆碼<textarea rows="2" id="visitAnswer" maxlength="25000" placeholder="貼上回覆碼，或等待同瀏覽器自動帶入"></textarea></label>
-<button id="allowVisit">允許進入</button></section>
+<button id="allowVisit">允許進入</button></div>
 <button id="endVisit" hidden>結束邀請或訪問</button></dialog>
 <script type="importmap">{"imports":{"three":"./three.js"}}</script><script type="module" src="game.js"></script><script type="module" src="host.js"></script></html>
 

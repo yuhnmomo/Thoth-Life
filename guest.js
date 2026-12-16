@@ -62,4 +62,13 @@ for(const [id,label] of Object.entries(labels)){
 $('speak').onsubmit=e=>{e.preventDefault();send('say',$('words').value);$('words').value=''}
 $('wave').onclick=()=>send('wave')
 $('leave').onclick=()=>{send('leave');close('你已離開公寓。')}
+function dismiss(){
+ send('leave')
+ close('訪問已結束。若視窗仍開著，請直接關閉這個分頁。')
+ window.close()
+}
+$('closeGuest').onclick=dismiss
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.isComposing)dismiss()
+})
 window.addEventListener('pagehide',()=>close('訪問結束。'))

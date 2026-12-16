@@ -16,3 +16,5 @@
 #speak{display:flex;align-items:center;gap:6px;margin:12px 0}
 #speak input{min-width:0;flex:1}
 #visitDialog [hidden],.guestPage [hidden],#visitBadge[hidden],#visitorTag[hidden]{display:none}
+#closeGuest,#closeVisit{float:right;position:sticky;top:0;z-index:1}
+.guestPage #closeGuest,#visitDialog #closeVisit{font-size:14px;padding:7px 11px;margin:0;background:#f6ded6;color:#8a3c35}

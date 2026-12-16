@@ -1,6 +1,6 @@
 import {key,state as s,setupCompanions,customPortrait} from './companions.js'
 import {setupFeed} from './world-feed.js'
-import {setupStats,chatDesire} from './stats.js'
+import {setupStats} from './stats.js'
 import {showHistory,appendMessage} from './chat.js'
 import {readTime,gameClock} from './time.js'
 import {life,showPlan} from './life.js'
@@ -39,11 +39,7 @@ function note(text,role='system',speaker,mood){
  s.log.push(entry);appendMessage(entry)
  save()
 }
-function displayDesire(){
- $('chatDesire').textContent='♡ 情慾值 '+Math.round(s.stats.desire)
-}
 function status(){
- displayDesire()
  const l=life(s,out)
  $('today').textContent=l.weather+' · '+l.clothes+' ›'
  drawStats();$('charge').textContent='⚡ '+s.energy+'%'+(out?'':sleeping()?' 睡眠快充':' 充電中')}
@@ -93,7 +89,6 @@ for(const button of $('chatGestures').querySelectorAll('button')){
   const mode=button.dataset.gesture
   gestureStatus('正在靠近…')
   const error=chatGesture(mode,text=>{
-   displayDesire()
    recentGesture=text
    gestureStatus(mode==='hug'?'♡ 抱了抱你':'♡ 輕輕親了你')
   })
@@ -105,7 +100,6 @@ function chat(inCafe,quiet=false){
  const eventLines=!out&&currentLine()
  const greeting=eventLines?.[1];if(!quiet&&!anyInBed())stop();cafe=inCafe
  $('scene').hidden=false;$('scene').classList.toggle('cafe',cafe)
- displayDesire()
 $('location').textContent=place();$('speaker').textContent=name()+'　·　'+traits[s.trait]
  const cuddle=cuddling()
  $('portrait').src=portrait();$('back').textContent=cafe?'走出咖啡廳':'回到地圖'
@@ -118,7 +112,7 @@ $('location').textContent=place();$('speaker').textContent=name()+'　·　'+tra
  b.onclick=()=>{
   if(busy)return
   $('choices').querySelector('[data-daily]')?.remove()
-  chatDesire(s,label);displayDesire();note(label,'user');say(reply||pick())
+  note(label,'user');say(reply||pick())
  }
  if(localChoice&&label===localChoice[0])b.dataset.daily='true'
  $('choices').append(b)
