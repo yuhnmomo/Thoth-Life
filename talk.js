@@ -102,7 +102,7 @@ export function setupTalk(state,box,note,say,onNear,pick){
   })
   button('♡ 談戀愛',loveMenu)
   button('講個笑話',()=>tellJoke(state,box,button,exchange,home,'講個笑話'))
-  button('聊點別的',menu)
+  button('聊點別的',menu).classList.add('otherTopics')
   if(base[0][0]==='靠近他')button('換個話題',()=>{exchange('換個話題',pick());home()})
  }
  return (cuddle,daily,invited)=>{

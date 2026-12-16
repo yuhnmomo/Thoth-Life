@@ -1,6 +1,7 @@
+import {makeDoll} from './doll.js'
 import {visitorWorld} from './visitor-world.js'
 import {change} from './stats.js'
-import {periods} from './time.js'
+import {periods,readTime as readTimeForVisit} from './time.js'
 import {windows} from './materials.js'
 let phase=1,frozen=false
 export function setTime(index,paused,force=false){
@@ -92,73 +93,7 @@ function tree(x,z){
  mesh(x,1.32,z,1.24,1.7,1.24,0x479d87,sphere)
  mesh(x+.24,1.65,z,.75,1,.75,0x87c993,sphere)
 }
-function doll(c,hair){
- const g=new T.Group();scene.add(g)
- const girl=c===pink,skin=0xffd0ad,accent=girl?0xbd515a:0x234569
- const add=(x,y,z,w,h,d,color,geo=sphere,parent=g)=>mesh(x,y,z,w,h,d,color,geo,parent)
- const eyes=[],legs=[],arms=[],knees=[],extra=girl?0:.34
- for(const sign of [-1,1]){
-  const hip=new T.Group();hip.position.set(.132*sign,.44,0);g.add(hip);legs.push(hip)
-  const thigh=girl ? .18:.36
-  const knee=new T.Group()
-  hip.add(knee);knees.push(knee);knee.position.y=-thigh
-  add(0,-thigh/2,0,.19,thigh+.045,.21,girl?skin:ink,cyl,hip)
-  const shin=.34+extra-thigh
-  add(0,-shin/2,0,.185,shin+.04,.2,girl?skin:ink,cyl,knee)
-  add(0,-shin+.03,0,.198,girl ? .15:.075,.21,white,cyl,knee)
-  add(0,-shin-.02,.046,.233,.174,.33,accent,sphere,knee)
-  add(0,-shin-.071,.046,.236,.071,.334,cream,sphere,knee)
-  const shoulder=new T.Group();shoulder.position.set(.269*sign,.816,0);g.add(shoulder);arms.push(shoulder)
-  shoulder.rotation.z=sign*.18
-  add(0,-.142,0,.206,.429,.235,c,sphere,shoulder)
-  add(0,-.286,0,.18,.072,.19,cream,cyl,shoulder)
-  add(0,-.367,.015,.178,.194,.18,skin,sphere,shoulder)
- }
- add(0,.673,0,.608,.67,.532,c)
- if(girl){
-  add(0,.448,0,.73,.237,.64,c)
-  add(0,.419,0,.707,.144,.61,cream)
-  add(0,.623,0,.598,.058,.514,accent,cyl)
- }else{
-  add(0,.505,0,.553,.16,.47,accent,cyl)
-  add(0,.704,.255,.033,.35,.028,white,cube)
-  add(.139,.733,.237,.104,.073,.037,0xffcb62,cube)
- }
- add(0,.887,.016,.58,.198,.546,cream)
- for(const sign of [-1,1])add(sign*.087,.841,.262,.19,.103,.088,accent).rotation.z=sign*.41
- add(0,.838,.289,.081,.081,.081,0xffc05b)
- // Layered hair, side locks and face
- add(0,1.297,-.066,1.031,1.01,.968,hair)
- if(girl){
-  add(0,1.742,-.26,.539,.5,.491,hair)
-  add(0,1.616,-.24,.507,.118,.46,c,cyl)
-  for(const sign of [-1,1])add(sign*.13,1.715,-.465,.315,.18,.14,c).rotation.z=sign*.36
- }else{
-  for(let i=-1;i<=1;i++)add(.178*i,1.684,.055,.285,.32,.29,hair).rotation.z=.52
- }
- add(0,1.235,.056,.963,.874,.913,skin)
- for(const sign of [-1,1]){
-  add(sign*.456,1.18,.045,.166,.21,.184,skin)
-  add(sign*.432,1.348,.176,.139,.426,.249,hair).rotation.z=sign*.14
-  eyes.push([add(sign*.177,1.229,.48,.105,.155,.064,0x38293b),add(sign*.161,1.262,.511,.034,.041,.022,white)])
-  add(sign*.178,1.354,.45,.128,.027,.042,hair).rotation.z=-sign*.12
-  add(sign*.288,1.133,.405,.127,.058,.044,0xf19388)
- }
- add(0,1.107,.487,.095,.031,.028,0x984a49)
- for(const [x,y,r,w] of [[-.29,1.548,-.56,.33],[.267,1.557,.63,.36],[-.063,1.612,girl?-.38:.52,.495]])
-  add(x,y,.327,w,.287,.324,hair).rotation.z=r
- if(girl)for(const x of [.33,.387])add(x,1.535,.455,.05,.172,.05,0xffcf59).rotation.z=.64
- for(const part of g.children)part.position.y+=extra
- let scarf,buttons
- if(!girl){
-  scarf=add(0,1.22,.085,.63,.18,.56,0x983947)
-  add(.16,-.16,.19,.14,.34,.14,0x983947,cube,scarf)
-  buttons=new T.Group();g.add(buttons)
-  for(const y of [.94,1.04,1.14])add(0,y,.271,.055,.055,.05,0xffda98,sphere,buttons)
- }
- g.userData={legs,arms,knees,extra,eyes,scarf,buttons};return g
-}
-
+function doll(c,hair){return makeDoll(scene,mesh,c,hair)}
 export function anyInBed(){return !!actors?.some(a=>a.userData.seat?.bed)}
 export function sleeping(){return !!actors?.[1].userData.seat?.bed}
 function recline(g,on){
@@ -179,7 +114,7 @@ function rise(g){
  if(g===actors[0])tip('點椅子坐下 · 點地板移動')
 }
 function sit(g,seat){
- if(actors.some(a=>a.userData.seat===seat))return false
+ if(visitor.occupies(seat)||actors.some(a=>a.userData.seat===seat))return false
  g.userData.seat=seat
  g.position.set(seat.x,seat.y-.34-g.userData.extra,seat.z)
  g.rotation.y=seat.yaw
@@ -260,6 +195,7 @@ export function order(k,requested){
 function eat(k){
  if(visit||scrub||anyInBed()||(sweeping&&!sweeping.guest)||finish||outside||washing||kitchen.busy||consume||!food[k])return
  const stool=seats.find(s=>s.label==='吧檯椅'&&s.x===at[k])
+ if(visitor.occupies(stool)){tip('訪客正在使用這個座位，請他先換個位置。');return}
  function begin(){
   if(actors[0].userData.seat!==stool&&!sit(actors[0],stool))return
   consume={k,time:0};refreshFood();tip(k==='coffee'?'☕ 喝咖啡中':'🍽 用餐中')
@@ -728,7 +664,7 @@ function steer(dt){
 }
 let down
 const canvas=renderer.domElement
-export const visitor=visitorWorld({doll,findPath,cam,canvas,atHome:()=>!!actors&&!outside})
+export const visitor=visitorWorld({doll,findPath,cam,canvas,seats,free:seat=>actors.every(a=>a.userData.seat!==seat),atHome:()=>!!actors&&!outside})
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  canvas.setPointerCapture(e.pointerId)
@@ -923,6 +859,23 @@ function pairFrame(dt){
  }
 }
 let directed=null,envelope
+// Only public room visuals. No chat history, household names or invitation data.
+export function roomFrame(){
+ const other=visitor.actor()
+ if(!other||outside)return null
+ const l=life(playerState,false)
+ const pose=g=>{
+  const {x,y,z}=g.position
+  if(inBathroom(x,z))return null
+  const {arms,legs,knees,seat}=g.userData
+  const parts=[g,...arms,...legs,...knees].flatMap(o=>o.rotation.toArray().slice(0,3))
+  return [x,y,z,...parts,seats.indexOf(seat)].map(v=>Math.round(v*100)/100)
+ }
+ const fruit=shower.garden?.fruit[0]
+ return {poses:[...actors,other].map(pose),phase,sky:l.sky,time:readTimeForVisit(playerState.minutes).label,
+  light:!!lightState,look:playerState.look,outfit:l.outfit,meal:food.meal,coffee:food.coffee,
+  fruit:fruit?.visible?[fruit.material.color.getHex(),fruit.scale.y]:null}
+}
 export function storyWorld(){
  return {actors:actors.map((a,i)=>({role:i?'伴侶':'玩家',x:+a.position.x.toFixed(2),z:+a.position.z.toFixed(2),
   pose:pair?.mode||a.userData.seat?.label||(i?visit?.mode||kitchen?.stage:watering?'澆水':bathroomMode&&washing?bathroomMode:null)||'站立'})),
@@ -978,7 +931,7 @@ renderer.setAnimationLoop(now=>{
   const destination=routine.seat()
   if(!destination)rise(companion)
   else if(!companion.userData.seat){
-   const free=seats.find(s=>s.label===destination&&actors[0].userData.seat!==s)
+   const free=seats.find(s=>s.label===destination&&!visitor.occupies(s)&&actors[0].userData.seat!==s)
    if(free){
     if(sit(companion,free)&&free.bed&&phase===2){playerState.lastNapDay=today();saveLife()}
    }
@@ -1026,7 +979,7 @@ renderer.setAnimationLoop(now=>{
    tip('洗好了 · 點地板或按 WASD 移動')
   }
  }
- visitor.frame(now,dt)
+ visitor.frame(now)
  renderer.render(scene,cam)
  const bubble=routine.bubble
  if(!bubble.hidden){

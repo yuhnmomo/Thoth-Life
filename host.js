@@ -1,4 +1,5 @@
-import {visitor} from './world.js'
+import {line} from './visit-chat.js'
+import {visitor,roomFrame} from './world.js'
 import {$,peer,describe,decode,copy,cleanName} from './visit-link.js'
 const modal=$('visitDialog'),status=$('visitStatus'),badge=$('visitBadge')
 let session
@@ -7,6 +8,7 @@ function end(message='邀請已關閉'){
  if(s){
   clearTimeout(s.timer);clearInterval(s.watch);s.bus?.close();s.pc.close()
  }
+ $('visitChat').hidden=true;$('hostLog').replaceChildren();$('hostWords').value=''
  visitor.leave()
  badge.hidden=true;$('inviteSetup').hidden=false;$('invitePending').hidden=true
  $('endVisit').hidden=true;$('allowVisit').disabled=false
@@ -21,7 +23,7 @@ badge.onclick=()=>end()
 copy('copyVisit','visitURL')
 $('localVisit').onclick=()=>{
  if(session&&!session.name&&$('visitURL').value)
-  window.open($('visitURL').value,'_blank','popup,noopener,noreferrer,width=430,height=640')
+  window.open($('visitURL').value,'_blank','popup,noopener,noreferrer,width=1080,height=720')
 }
 $('startVisit').onclick=async()=>{
  if(!visitor.atHome()){status.textContent='請先回到公寓。';return}
@@ -44,11 +46,13 @@ $('startVisit').onclick=async()=>{
    badge.textContent='結束訪問 · '+s.name+' ×'
    status.textContent=s.name+' 已到訪。離開公寓或重新整理會斷線。'
    modal.close()
+   $('visitChat').hidden=false;$('visitChat').open=true
    let last='',ping=Date.now(),count=0,windowStart=Date.now()
    function sync(){
     if(s!==session||ch.readyState!=='open')return
     if(Date.now()-ping>90000){end('訪客連線逾時。');return}
-    const data=JSON.stringify(visitor.status())
+    if(ch.bufferedAmount>32768)return
+    const data=JSON.stringify({...visitor.status(),room:roomFrame()})
     if(data!==last){ch.send(data);last=data}
    }
    ch.onmessage=({data})=>{
@@ -60,10 +64,15 @@ $('startVisit').onclick=async()=>{
      const {action,value}=JSON.parse(data)
      if(action==='leave'){end('訪客已離開。');return}
      if(action==='move'&&typeof value!=='string')return
-     ch.send(JSON.stringify({ok:visitor.act(action,value)}));sync()
+     const ok=visitor.act(action,value)
+     if(ok&&action==='say'){
+      line($('hostLog'),s.name,value)
+      if(!$('visitChat').open)$('visitChat').querySelector('summary').textContent='訪客聊天 · 新訊息'
+     }
+     ch.send(JSON.stringify({ok}));sync()
     }catch{}
    }
-   s.watch=setInterval(sync,500);sync()
+   s.watch=setInterval(sync,200);sync()
   }
   const code=await describe(pc,'offer')
   if(session!==s)return
@@ -106,3 +115,11 @@ $('allowVisit').onclick=async()=>{
 }
 window.addEventListener('pagehide',()=>end())
 window.addEventListener('visit-reset',()=>{if(session)end('已離開公寓，邀請已關閉。')})
+
+$('visitChat').ontoggle=()=>{if($('visitChat').open)$('visitChat').querySelector('summary').textContent='訪客聊天'}
+$('hostSpeak').onsubmit=e=>{
+ e.preventDefault()
+ const input=$('hostWords'),msg=input.value.trim(),ch=session?.channel
+ if(!msg||msg.length>80||ch?.readyState!=='open')return
+ ch.send(JSON.stringify({hostText:msg}));line($('hostLog'),'我',msg);input.value=''
+}

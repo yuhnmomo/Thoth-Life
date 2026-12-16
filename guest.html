@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>訪客席 · Thoth Life</title><link rel="icon" href="data:,"><link rel="stylesheet" href="visit.css">
-<body class="guestPage"><main>
+<body class="guestPage"><div id="roomView" hidden><span></span><button id="resetView">重設視角</button><div id="guestPop" hidden></div></div><main>
 <button type="button" id="closeGuest" title="結束訪問並關閉視窗">✕ 關閉</button>
 <small>THOTH LIFE　/　GUEST</small><h1>到公寓串門子</h1>
 <p id="guestStatus" role="status">你會以紫衣訪客進入公寓，只能操作自己的角色。連線時對方可能看見你的 IP 位址。</p>
 <section id="knock"><label>帶誰去？<select id="travelAs"><option value="">臨時訪客（不留紀錄）</option></select></label><label hidden id="tripNote">拜訪誰（只記在自己手帳）<input id="hostAlias" maxlength="24" placeholder="朋友的公寓"></label><small>選角色只傳名字和預設髮色，頭像、對話與備註留在本機。</small><label>訪客名字<input id="guestName" value="訪客" maxlength="18"></label><button id="ring">敲門</button></section>
 <section id="replyBox" hidden><label>回覆碼<textarea id="replyCode" readonly rows="3"></textarea></label><button id="copyAnswer">複製回覆碼</button></section>
-<section id="pad" hidden><p id="where" aria-live="polite"></p><div id="stops"></div>
-<form id="speak"><input aria-label="訪客氣泡" id="words" maxlength="80" placeholder="說句話，顯示在小人頭上" required><button>說話</button></form>
+<section id="pad" hidden><p id="where" aria-live="polite"></p><div id="stops"></div><small id="roomHelp">點公共區地板移動，拖曳旋轉視角。紫衣是你。</small><div class="visitLog" role="log" id="guestLog"></div>
+<form id="speak"><input aria-label="訪客氣泡" id="words" maxlength="80" placeholder="傳訊息給房主…" required><button>說話</button></form>
 <button id="wave">👋 揮手</button><button id="leave">離開公寓</button></section>
-</main><script type="module" src="guest.js"></script></body></html>
+</main><script type="importmap">{"imports":{"three":"./three.js"}}</script><script type="module" src="guest.js"></script></body></html>

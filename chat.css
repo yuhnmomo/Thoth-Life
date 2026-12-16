@@ -124,3 +124,7 @@ body:has(#scene:not([hidden])) #dashboard{display:none}
 #emojiPicker button:is([aria-pressed=true],:hover){background:#dcefe6}
 #emojiGrid{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6px;overflow:auto;overscroll-behavior:contain;max-height:min(186px,38dvh)}
 #emojiGrid button{font:23px/1.25 "Segoe UI Emoji","Apple Color Emoji",sans-serif}
+
+#choices button.otherTopics{background:#67428c;color:white;border-color:#593679;font-weight:650;box-shadow:0 2px 5px #48237329}
+#choices button.otherTopics:hover{background:#513071;color:white}
+#choices button.otherTopics:focus-visible{outline:3px solid #a579d8;outline-offset:2px}

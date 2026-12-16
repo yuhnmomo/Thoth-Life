@@ -1,9 +1,32 @@
+import {line} from './visit-chat.js'
 import {validKey,remember} from './backup.js'
 import {$,peer,describe,decode,copy,cleanName,labels} from './visit-link.js'
 const [key,remote,code]=location.hash.slice(1).split('.')
 history.replaceState(null,'',location.pathname)
 const status=$('guestStatus')
-let pc,bus,channel,timer,heartbeat
+let pc,bus,channel,timer,heartbeat,view,latest,loading=false,closed=false,popTimer
+function renderRoom(room,look){
+ if(closed||!room)return
+ latest=room
+ if(view){view.update(room);return}
+ if(loading)return
+ loading=true
+ import('./guest-room.js').then(({createRoom})=>{
+  if(closed)return
+  document.body.classList.add('connected');$('roomView').hidden=false
+  view=createRoom($('roomView'),look,send);view.update(latest)
+ }).catch(e=>{
+  console.error(e);view?.dispose();view=null
+  document.body.classList.remove('connected');$('roomView').hidden=true
+  $('roomHelp').textContent='無法顯示 3D，仍可用按鈕移動及聊天。'
+ })
+}
+function message(who,text){
+ if(typeof text!=='string'||text.length>80)return
+ line($('guestLog'),who,text)
+ $('guestPop').textContent=who+' · '+text;$('guestPop').hidden=false
+ clearTimeout(popTimer);popTimer=setTimeout(()=>$('guestPop').hidden=true,7000)
+}
 const profiles=new Map(),picker=$('travelAs')
 for(const id of Object.keys(localStorage).filter(validKey)){
  try{
@@ -20,6 +43,9 @@ picker.onchange=()=>{
  $('tripNote').hidden=!chosen
 }
 function close(message){
+ closed=true;view?.dispose();view=null;latest=null;clearTimeout(popTimer)
+ $('guestLog').replaceChildren();$('words').value='';$('guestPop').textContent=''
+ document.body.classList.remove('connected');$('roomView').hidden=true
  clearTimeout(timer);clearInterval(heartbeat);bus?.close()
  if(channel)channel.onclose=null
  if(pc)pc.onconnectionstatechange=null
@@ -43,12 +69,14 @@ $('ring').onclick=async()=>{
    channel=ch
    ch.onclose=()=>close('訪問已結束。')
    ch.onmessage=({data})=>{
-    if(typeof data!=='string'||data.length>512)return
+    if(typeof data!=='string'||data.length>4096)return
     clearTimeout(timer);timer=setTimeout(()=>close('房主連線逾時。'),90000)
     if(data==='pong')return
     try{
      const state=JSON.parse(data)
-     if('ok' in state)status.textContent=state.ok?'房主已收到動作。':'暫時無法執行。'
+     if(state.room)renderRoom(state.room,profile?.look)
+     if('hostText' in state)message('房主',state.hostText)
+     else if('ok' in state)status.textContent=state.ok?'房主已收到動作。':'暫時無法執行。'
      else if(Object.hasOwn(labels,state.destination))$('where').textContent=(state.moving?'前往':'位置 · ')+labels[state.destination]
     }catch{}
    }
@@ -74,13 +102,18 @@ $('ring').onclick=async()=>{
  }catch{close('邀請無效或無法連線，請索取新邀請。')}
 }
 function send(action,value){
- if(channel?.readyState==='open')channel.send(JSON.stringify({action,value}))
+ if(channel?.readyState==='open'){
+  channel.send(JSON.stringify({action,value}))
+  if(action==='say')message('我',value)
+ }
 }
 for(const [id,label] of Object.entries(labels)){
- const b=document.createElement('button');b.textContent=label;b.id='to-'+id
- b.onclick=()=>send('move',id);$('stops').append(b)
+ if(id==='floor')continue
+ const seat=id==='bar'?'吧檯椅':id==='couch'?'沙發':null
+ const b=document.createElement('button');b.textContent=seat?'坐'+seat:label;b.id='to-'+id
+ b.onclick=()=>seat?send('sit',seat):send('move',id);$('stops').append(b)
 }
-$('speak').onsubmit=e=>{e.preventDefault();send('say',$('words').value);$('words').value=''}
+$('speak').onsubmit=e=>{e.preventDefault();if(!$('words').value.trim())return;send('say',$('words').value.trim());$('words').value=''}
 $('wave').onclick=()=>send('wave')
 $('leave').onclick=()=>{send('leave');close('你已離開公寓。')}
 function dismiss(){

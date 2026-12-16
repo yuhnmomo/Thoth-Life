@@ -39,10 +39,13 @@
 <dialog id="photoView"><img id="fullPhoto" alt="角色立繪"><button id="hidePhoto">關閉</button></dialog>
 <dialog id="modal"><button id="close">關閉</button><div id="content"></div></dialog>
 <button id="visitBadge" hidden></button>
+<details id="visitChat" hidden open><summary>訪客聊天</summary>
+<div class="visitLog" id="hostLog" role="log"></div>
+<form id="hostSpeak"><input id="hostWords" autocomplete="off" aria-label="回覆訪客" maxlength="80" placeholder="回覆訪客…" required><button>送出</button></form></details>
 <dialog id="visitDialog">
 <button id="closeVisit" title="收起視窗，保留邀請或連線">✕ 關閉</button><h2>邀請訪客</h2>
-<p id="visitStatus" role="status">訪客能控制自己的小人、揮手和說話。只把連結交給信任的人。</p>
-<div id="inviteSetup"><label><input type="checkbox" id="visitRemote"> 跨網路連線（Google STUN）</label>
+<p id="visitStatus" role="status">訪客能看公寓、人物動作和餐點，並用自己的小人走動及聊天。只把連結交給信任的人。</p>
+<small>允許後分享 3D 公寓實況，浴室內人物不顯示。訪客聊天在斷線時清空。</small><div id="inviteSetup"><label><input type="checkbox" id="visitRemote"> 跨網路連線（Google STUN）</label>
 <p>預設適合同機或同一區域網路。連線可能向對方透露 IP，跨網路模式也會向 Google 查詢網路位址。</p>
 <button id="startVisit">建立一次性邀請</button></div>
 <div id="invitePending" hidden><label>邀請連結<textarea readonly rows="2" id="visitURL"></textarea></label><button id="copyVisit">複製邀請連結</button> <button id="localVisit">本機開訪客窗</button>

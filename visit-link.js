@@ -29,4 +29,4 @@ export function copy(button,field){
 export function cleanName(value){
  return typeof value==='string'?value.replace(/[\p{C}]/gu,'').trim().slice(0,18):''
 }
-export const labels={entry:'玄關',plant:'盆栽',sofa:'沙發旁',coffee:'咖啡角',desk:'書桌旁',window:'窗邊'}
+export const labels={floor:'客廳地板',couch:'沙發座位',bar:'吧檯座位',entry:'玄關',plant:'盆栽',sofa:'沙發旁',coffee:'咖啡角',desk:'書桌旁',window:'窗邊'}
